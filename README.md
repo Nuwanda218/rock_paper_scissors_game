@@ -1,0 +1,111 @@
+# Rock Paper Scissors Gesture Game
+
+一个基于 OpenCV 和 MediaPipe 的石头剪刀布手势识别互动程序。摄像头捕获手部关键点，程序根据手指伸展状态识别石头、剪刀、布，并和电脑随机出拳完成一轮游戏。
+
+这个仓库是对大一课程/兴趣项目的工程化整理版本：保留原始脚本到 `legacy/`，将可复用逻辑拆分到 `src/rps_gesture/`，补充了测试、运行说明和面试复习文档。
+
+## Features
+
+- 摄像头实时识别手势。
+- 支持中文/英文界面。
+- 空格开始倒计时，`q` 或 `Esc` 退出。
+- 游戏规则、手势分类、渲染和摄像头循环分模块实现。
+- 核心纯逻辑有单元测试，运行测试不需要摄像头。
+
+## Tech Stack
+
+- Python 3.x（建议使用能正常安装 MediaPipe 的 64 位 Python）
+- OpenCV：摄像头读取、图像翻转、窗口显示。
+- MediaPipe Hands：手部 21 个关键点检测。
+- Pillow + NumPy：中文文字绘制。
+- pytest：核心逻辑测试。
+
+## Project Structure
+
+```text
+.
+├── src/rps_gesture/
+│   ├── app.py          # CLI 和摄像头主循环
+│   ├── game.py         # 出拳枚举、胜负判断
+│   ├── gesture.py      # 根据手部关键点分类手势
+│   └── rendering.py    # 中英文文字绘制和字体选择
+├── tests/              # 不依赖摄像头的单元测试
+├── legacy/             # 原始脚本，保留项目演进证据
+├── docs/               # 技术报告、阅读指南、面试问答、录屏指南
+├── requirements.txt
+├── requirements-dev.txt
+└── pyproject.toml
+```
+
+## Install
+
+建议使用虚拟环境：
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+开发和测试环境：
+
+```bash
+python -m pip install -r requirements-dev.txt
+```
+
+## Run
+
+中文界面：
+
+```bash
+python -m rps_gesture --lang zh
+```
+
+英文界面：
+
+```bash
+python -m rps_gesture --lang en
+```
+
+如果默认摄像头打不开：
+
+```bash
+python -m rps_gesture --camera 1
+```
+
+如果中文显示异常，可指定本机字体：
+
+```bash
+python -m rps_gesture --lang zh --font-path C:\Windows\Fonts\msyh.ttc
+```
+
+## Controls
+
+- `Space`：开始一轮石头剪刀布。
+- `q` 或 `Esc`：退出程序。
+
+## Test
+
+```bash
+python -m pytest -q
+python -m compileall src tests
+python -m rps_gesture --help
+```
+
+## Demo Recording
+
+录屏建议见 [docs/本地运行与录屏指南.md](docs/本地运行与录屏指南.md)。GitHub README 可以上传 GIF，也可以把 MP4 放到 Release 或 issue/comment 中，再在 README 链接展示。
+
+## Interview Notes
+
+- [docs/项目技术报告.md](docs/项目技术报告.md)
+- [docs/项目阅读顺序.md](docs/项目阅读顺序.md)
+- [docs/项目面试问答.md](docs/项目面试问答.md)
+- [docs/GitHub发布指南.md](docs/GitHub发布指南.md)
+
+## Known Limits
+
+- 手势分类基于关键点几何规则，不是训练模型；遮挡、手掌角度极端、光照差时可能误判。
+- MediaPipe 和 OpenCV 依赖本机摄像头、驱动和图形窗口环境，CI 通常只验证纯逻辑。
+- 当前电脑出拳是随机策略，不包含对局历史或 AI 策略。

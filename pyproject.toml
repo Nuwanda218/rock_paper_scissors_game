@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rps-gesture"
+version = "0.1.0"
+description = "Rock-paper-scissors gesture recognition game built with OpenCV and MediaPipe."
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "Project Author" }]
+dependencies = [
+    "opencv-python",
+    "mediapipe",
+    "Pillow",
+    "numpy",
+]
+
+[project.scripts]
+rps-gesture = "rps_gesture.app:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

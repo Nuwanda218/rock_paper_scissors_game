@@ -1,0 +1,30 @@
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+.venv/
+venv/
+env/
+
+build/
+dist/
+*.egg-info/
+
+# Large local font files should not be committed.
+*.ttc
+*.ttf
+*.otf
+
+# Local demo recordings.
+recordings/
+*.mp4
+*.mov
+*.avi
+
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
