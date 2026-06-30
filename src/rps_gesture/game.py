@@ -22,6 +22,15 @@ class Move(str, Enum):
 class RoundResult:
     english: str
     chinese: str
+    winner: str
+
+
+@dataclass(frozen=True)
+class ScoreBoard:
+    player: int = 0
+    computer: int = 0
+    draws: int = 0
+    rounds: int = 0
 
 
 MOVE_ALIASES = {
@@ -56,9 +65,34 @@ def judge_round(player: Move | str, computer: Move | str) -> RoundResult:
     computer_move = normalize_move(computer)
 
     if player_move is computer_move:
-        return RoundResult("Draw", "平局")
+        return RoundResult("Draw", "平局", "draw")
 
     if (player_move, computer_move) in WINNING_PAIRS:
-        return RoundResult("You win", "你赢了")
+        return RoundResult("You win", "你赢了", "player")
 
-    return RoundResult("Computer wins", "电脑赢了")
+    return RoundResult("Computer wins", "电脑赢了", "computer")
+
+
+def record_score(score: ScoreBoard, result: RoundResult) -> ScoreBoard:
+    if result.winner == "player":
+        return ScoreBoard(
+            player=score.player + 1,
+            computer=score.computer,
+            draws=score.draws,
+            rounds=score.rounds + 1,
+        )
+
+    if result.winner == "computer":
+        return ScoreBoard(
+            player=score.player,
+            computer=score.computer + 1,
+            draws=score.draws,
+            rounds=score.rounds + 1,
+        )
+
+    return ScoreBoard(
+        player=score.player,
+        computer=score.computer,
+        draws=score.draws + 1,
+        rounds=score.rounds + 1,
+    )
