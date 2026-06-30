@@ -68,9 +68,9 @@ def judge_round(player: Move | str, computer: Move | str) -> RoundResult:
         return RoundResult("Draw", "平局", "draw")
 
     if (player_move, computer_move) in WINNING_PAIRS:
-        return RoundResult("You win", "你赢了", "player")
+        return RoundResult("You Win!", "你赢了！", "player")
 
-    return RoundResult("Computer wins", "电脑赢了", "computer")
+    return RoundResult("You Lose!", "你输了！", "computer")
 
 
 def record_score(score: ScoreBoard, result: RoundResult) -> ScoreBoard:

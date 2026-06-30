@@ -6,12 +6,12 @@ from rps_gesture.game import Move, ScoreBoard, judge_round, normalize_move, reco
 @pytest.mark.parametrize(
     ("player", "computer", "expected"),
     [
-        (Move.ROCK, Move.SCISSORS, "You win"),
-        (Move.SCISSORS, Move.PAPER, "You win"),
-        (Move.PAPER, Move.ROCK, "You win"),
-        (Move.ROCK, Move.PAPER, "Computer wins"),
-        (Move.SCISSORS, Move.ROCK, "Computer wins"),
-        (Move.PAPER, Move.SCISSORS, "Computer wins"),
+        (Move.ROCK, Move.SCISSORS, "You Win!"),
+        (Move.SCISSORS, Move.PAPER, "You Win!"),
+        (Move.PAPER, Move.ROCK, "You Win!"),
+        (Move.ROCK, Move.PAPER, "You Lose!"),
+        (Move.SCISSORS, Move.ROCK, "You Lose!"),
+        (Move.PAPER, Move.SCISSORS, "You Lose!"),
         (Move.ROCK, Move.ROCK, "Draw"),
     ],
 )

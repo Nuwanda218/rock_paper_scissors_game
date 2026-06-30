@@ -12,22 +12,12 @@ from rps_gesture.rendering import draw_text
 
 PROMPTS = {
     "en": ["Rock!", "Scissors!", "Paper!", "Shoot!"],
-    "zh": ["石头！", "剪刀！", "布！", "出拳！"],
+    "zh": ["石头！", "剪刀！", "布！", "出手！"],
 }
 
 IDLE_PROMPT = {
-    "en": "SPACE: next round   R: reset score   Q/Esc: quit",
-    "zh": "空格：开始下一轮   R：重置比分   Q/Esc：退出",
-}
-
-READY_MESSAGE = {
-    "en": "Put your hand in the center before the countdown ends",
-    "zh": "请把手放到画面中央，倒计时结束时出拳",
-}
-
-RESET_MESSAGE = {
-    "en": "Score reset. Press SPACE to start",
-    "zh": "比分已重置，按空格开始",
+    "en": "Press SPACE to start",
+    "zh": "按下空格键开始游戏",
 }
 
 
@@ -40,8 +30,6 @@ class GameState:
     computer_move: Move | None = None
     result_en: str = ""
     result_zh: str = ""
-    message_en: str = "Press SPACE to start"
-    message_zh: str = "按空格开始"
     score: ScoreBoard = field(default_factory=ScoreBoard)
 
 
@@ -53,6 +41,40 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--width", type=int, default=960, help="camera frame width")
     parser.add_argument("--height", type=int, default=720, help="camera frame height")
     return parser
+
+
+def build_score_labels(score: ScoreBoard, lang: str) -> list[str]:
+    if lang == "zh":
+        return [
+            f"比分：你 {score.player} : {score.computer} 电脑",
+            f"平局：{score.draws}  回合：{score.rounds}",
+        ]
+
+    return [
+        f"Score: You {score.player} : {score.computer} Computer",
+        f"Draws: {score.draws}  Rounds: {score.rounds}",
+    ]
+
+
+def build_result_labels(state: GameState, lang: str) -> list[str]:
+    if lang == "zh":
+        player = state.player_move.chinese if state.player_move else "无手势"
+        computer = state.computer_move.chinese if state.computer_move else "未知"
+        result = state.result_zh
+        return [
+            f"你出的是：{player}",
+            f"电脑出的是：{computer}",
+            f"结果：{result}",
+        ]
+
+    player = state.player_move.value if state.player_move else "No Gesture"
+    computer = state.computer_move.value if state.computer_move else "Unknown"
+    result = state.result_en
+    return [
+        f"You: {player}",
+        f"Computer: {computer}",
+        f"Result: {result}",
+    ]
 
 
 def run_game(*, lang: str = "zh", camera: int = 0, font_path: str | None = None, width: int = 960, height: int = 720) -> int:
@@ -109,38 +131,27 @@ def run_game(*, lang: str = "zh", camera: int = 0, font_path: str | None = None,
                     if state.player_move is None:
                         state.result_en = "No valid gesture"
                         state.result_zh = "未识别到有效手势"
-                        state.message_en = "Try again with an open hand shape in the camera"
-                        state.message_zh = "请把手放到画面中央，重新出拳"
                     else:
                         round_result = judge_round(state.player_move, state.computer_move)
                         state.score = record_score(state.score, round_result)
                         state.result_en = round_result.english
                         state.result_zh = round_result.chinese
-                        state.message_en = "Press SPACE for next round"
-                        state.message_zh = "按空格开始下一轮"
 
             prompt = PROMPTS[lang][state.stage] if state.running else IDLE_PROMPT[lang]
-            frame = draw_text(frame, prompt, (40, 50), lang=lang, font_path=font_path, size=36, color=(0, 255, 255))
+            prompt_pos = (160, 40) if lang == "zh" else (100, 60)
+            prompt_size = 40 if lang == "zh" else 45
+            frame = draw_text(frame, prompt, prompt_pos, lang=lang, font_path=font_path, size=prompt_size, color=(0, 255, 255))
 
-            score_labels = [
-                f"{'比分' if lang == 'zh' else 'Score'}: {state.score.player} : {state.score.computer}",
-                f"{'回合' if lang == 'zh' else 'Rounds'}: {state.score.rounds}    {'平局' if lang == 'zh' else 'Draws'}: {state.score.draws}",
-                state.message_zh if lang == "zh" else state.message_en,
-            ]
-            for offset, label in enumerate(score_labels):
-                frame = draw_text(frame, label, (40, 100 + offset * 38), lang=lang, font_path=font_path, size=28, color=(255, 255, 255))
+            score_x = max(width - 330, 360)
+            for offset, label in enumerate(build_score_labels(state.score, lang)):
+                frame = draw_text(frame, label, (score_x, 35 + offset * 32), lang=lang, font_path=font_path, size=24, color=(255, 255, 255))
 
             if state.result_en:
-                player = state.player_move.chinese if lang == "zh" and state.player_move else state.player_move.value if state.player_move else "Unknown"
-                computer = state.computer_move.chinese if lang == "zh" and state.computer_move else state.computer_move.value if state.computer_move else "Unknown"
-                result = state.result_zh if lang == "zh" else state.result_en
-                labels = [
-                    f"{'你出的是' if lang == 'zh' else 'You'}: {player}",
-                    f"{'电脑出的是' if lang == 'zh' else 'Computer'}: {computer}",
-                    f"{'结果' if lang == 'zh' else 'Result'}: {result}",
-                ]
-                for offset, label in enumerate(labels):
-                    frame = draw_text(frame, label, (40, height - 150 + offset * 42), lang=lang, font_path=font_path, size=30, color=(0, 255, 0))
+                result_positions = [(10, 340), (10, 380), (10, 420)] if lang == "zh" else [(10, 380), (10, 420), (10, 460)]
+                result_sizes = [30, 30, 35] if lang == "zh" else [29, 29, 35]
+                result_colors = [(255, 255, 0), (255, 0, 255), (0, 255, 0)]
+                for label, pos, size, color in zip(build_result_labels(state, lang), result_positions, result_sizes, result_colors):
+                    frame = draw_text(frame, label, pos, lang=lang, font_path=font_path, size=size, color=color)
 
             cv2.imshow("Rock Paper Scissors Gesture", frame)
             key = cv2.waitKey(5) & 0xFF
@@ -152,16 +163,12 @@ def run_game(*, lang: str = "zh", camera: int = 0, font_path: str | None = None,
                 state.result_zh = ""
                 state.player_move = None
                 state.computer_move = None
-                state.message_en = RESET_MESSAGE["en"]
-                state.message_zh = RESET_MESSAGE["zh"]
             if key == 32 and not state.running:
                 state.running = True
                 state.stage = 0
                 state.last_stage_time = time.time()
                 state.result_en = ""
                 state.result_zh = ""
-                state.message_en = READY_MESSAGE["en"]
-                state.message_zh = READY_MESSAGE["zh"]
     finally:
         cap.release()
         hands.close()
