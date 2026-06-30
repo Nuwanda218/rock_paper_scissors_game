@@ -6,7 +6,7 @@ import time
 from dataclasses import dataclass, field
 
 from rps_gesture.game import Move, ScoreBoard, judge_round, record_score
-from rps_gesture.gesture import classify_gesture
+from rps_gesture.gesture import GestureBuffer, classify_gesture
 from rps_gesture.rendering import draw_text
 
 
@@ -103,6 +103,7 @@ def run_game(*, lang: str = "zh", camera: int = 0, font_path: str | None = None,
         return 1
 
     state = GameState()
+    gesture_buffer = GestureBuffer()
 
     try:
         while cap.isOpened():
@@ -118,6 +119,9 @@ def run_game(*, lang: str = "zh", camera: int = 0, font_path: str | None = None,
                 for hand_landmarks in result_mp.multi_hand_landmarks:
                     mp_drawing.draw_landmarks(frame, hand_landmarks, mp_hands.HAND_CONNECTIONS)
 
+            detected_move = classify_gesture(result_mp.multi_hand_landmarks[0]) if result_mp.multi_hand_landmarks else None
+            stable_move = gesture_buffer.update(detected_move)
+
             current_time = time.time()
             if state.running and current_time - state.last_stage_time >= 1:
                 state.stage += 1
@@ -126,7 +130,7 @@ def run_game(*, lang: str = "zh", camera: int = 0, font_path: str | None = None,
                 if state.stage == 4:
                     state.stage = 0
                     state.running = False
-                    state.player_move = classify_gesture(result_mp.multi_hand_landmarks[0]) if result_mp.multi_hand_landmarks else None
+                    state.player_move = stable_move
                     state.computer_move = random.choice(list(Move))
                     if state.player_move is None:
                         state.result_en = "No valid gesture"
@@ -159,6 +163,7 @@ def run_game(*, lang: str = "zh", camera: int = 0, font_path: str | None = None,
                 break
             if key in (ord("r"), ord("R")):
                 state.score = ScoreBoard()
+                gesture_buffer.clear()
                 state.result_en = ""
                 state.result_zh = ""
                 state.player_move = None
@@ -167,6 +172,7 @@ def run_game(*, lang: str = "zh", camera: int = 0, font_path: str | None = None,
                 state.running = True
                 state.stage = 0
                 state.last_stage_time = time.time()
+                gesture_buffer.clear()
                 state.result_en = ""
                 state.result_zh = ""
     finally:
